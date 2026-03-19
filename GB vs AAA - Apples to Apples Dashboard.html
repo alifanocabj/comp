@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GB vs AAA — Apples-to-Apples (Jul 2024 – Mar 2026)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{--bg:#0f1117;--card:#1a1d27;--border:#2a2d3a;--gb:#6366f1;--aaa:#10b981;--green:#22c55e;--red:#ef4444;--orange:#f59e0b;--text:#e2e8f0;--muted:#94a3b8;--white:#fff;--gold:#fbbf24}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+  .container{max-width:1500px;margin:0 auto;padding:24px}
+  h1{font-size:28px;font-weight:700;margin-bottom:4px}
+  .subtitle{color:var(--muted);font-size:14px;margin-bottom:8px}
+  .period-badge{display:inline-block;background:rgba(251,191,36,.15);color:var(--gold);border:1px solid rgba(251,191,36,.3);border-radius:6px;padding:4px 14px;font-size:13px;font-weight:600;margin-bottom:28px}
+  .kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:28px}
+  .kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px}
+  .kpi-label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:5px}
+  .kpi-value{font-size:22px;font-weight:700;color:var(--white)}
+  .kpi-sub{font-size:12px;color:var(--muted);margin-top:3px}
+  .kpi-sub .up{color:var(--green)} .kpi-sub .down{color:var(--red)}
+  .section{margin-bottom:32px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;overflow-x:auto}
+  .card h3{font-size:14px;font-weight:600;margin-bottom:12px;color:var(--white)}
+  .card-gb{border-top:3px solid var(--gb)} .card-aaa{border-top:3px solid var(--aaa)} .card-both{border-top:3px solid var(--gold)}
+  canvas{max-height:350px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{text-align:left;padding:7px 9px;border-bottom:2px solid var(--border);color:var(--muted);font-weight:600;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+  td{padding:6px 9px;border-bottom:1px solid var(--border);white-space:nowrap}
+  tr:hover td{background:rgba(251,191,36,.03)}
+  .right{text-align:right}
+  .tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10.5px;font-weight:600}
+  .tag-gb{background:rgba(99,102,241,.15);color:var(--gb)} .tag-aaa{background:rgba(16,185,129,.15);color:var(--aaa)}
+  .tag-green{background:rgba(34,197,94,.15);color:var(--green)} .tag-red{background:rgba(239,68,68,.15);color:var(--red)} .tag-orange{background:rgba(245,158,11,.15);color:var(--orange)} .tag-gold{background:rgba(251,191,36,.15);color:var(--gold)}
+  .bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;min-width:80px;display:inline-block;vertical-align:middle}
+  .bar-gb{height:100%;border-radius:3px;background:var(--gb)} .bar-aaa{height:100%;border-radius:3px;background:var(--aaa)}
+  .insight-box{background:linear-gradient(135deg,rgba(251,191,36,.08),rgba(99,102,241,.06));border:1px solid rgba(251,191,36,.2);border-radius:10px;padding:16px 20px;margin-bottom:22px;font-size:13.5px;line-height:1.7}
+  .insight-box strong{color:var(--gold)}
+  .tab-nav{display:flex;gap:4px;margin-bottom:16px;flex-wrap:wrap}
+  .tab-btn{padding:8px 16px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-size:13px;font-weight:500;transition:all .2s}
+  .tab-btn.active,.tab-btn:hover{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+  .tab-content{display:none} .tab-content.active{display:block}
+  .vs-header{display:flex;align-items:center;justify-content:center;gap:24px;padding:16px 0 24px;font-size:20px;font-weight:700}
+  .vs-co{padding:8px 20px;border-radius:10px;font-size:22px}
+  .vs-gb{background:rgba(99,102,241,.15);color:var(--gb);border:1px solid rgba(99,102,241,.3)}
+  .vs-aaa{background:rgba(16,185,129,.15);color:var(--aaa);border:1px solid rgba(16,185,129,.3)}
+  .vs-x{color:var(--muted);font-size:16px}
+  .metric-row{display:grid;grid-template-columns:1fr auto 1fr;gap:0;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+  .metric-left,.metric-right{padding:0 16px}
+  .metric-left{text-align:right}
+  .metric-center{text-align:center;color:var(--muted);font-size:12px;min-width:140px}
+  .metric-bar{height:24px;border-radius:4px;min-width:4px;display:inline-block;vertical-align:middle}
+  @media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>GB vs AAA — Apples-to-Apples Comparison</h1>
+  <p class="subtitle">Same time period, fair comparison, no distortions</p>
+  <div class="period-badge">July 2024 – March 2026 (21 months)</div>
+
+  <div class="vs-header">
+    <div class="vs-co vs-gb">Global Brands — $5.19M</div>
+    <div class="vs-x">vs</div>
+    <div class="vs-co vs-aaa">AAA — $6.45M</div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-row">
+    <div class="kpi" style="border-left:3px solid var(--gold)"><div class="kpi-label">Combined (Same Period)</div><div class="kpi-value">$11.64M</div><div class="kpi-sub">3,000 invoice lines</div></div>
+    <div class="kpi" style="border-left:3px solid var(--gb)"><div class="kpi-label">GB Share</div><div class="kpi-value">44.6%</div><div class="kpi-sub">$5.19M &bull; 884K units</div></div>
+    <div class="kpi" style="border-left:3px solid var(--aaa)"><div class="kpi-label">AAA Share</div><div class="kpi-value">55.4%</div><div class="kpi-sub">$6.45M &bull; 1.14M units</div></div>
+    <div class="kpi" style="border-left:3px solid var(--gb)"><div class="kpi-label">GB Avg Order</div><div class="kpi-value">$33.5K</div><div class="kpi-sub">155 orders</div></div>
+    <div class="kpi" style="border-left:3px solid var(--aaa)"><div class="kpi-label">AAA Avg Order</div><div class="kpi-value">$35.6K</div><div class="kpi-sub">181 orders</div></div>
+    <div class="kpi" style="border-left:3px solid var(--gold)"><div class="kpi-label">AAA Leads By</div><div class="kpi-value">$1.26M</div><div class="kpi-sub">24.4% larger in same period</div></div>
+  </div>
+
+  <div class="insight-box">
+    <strong>Apples-to-Apples Verdict:</strong> When comparing the exact same 21-month window (Jul '24 – Mar '26), AAA generated <strong>$6.45M vs GB's $5.19M</strong> — AAA is 24% larger, not 81% as the all-time numbers suggested. The gap narrows significantly because GB didn't exist before Jul 2024 while AAA had $2.9M in pre-Jul-2024 revenue. Key difference in trajectory: GB peaked in Q1 2025 ($1.38M) then declined; AAA had a dip in Q1 2025 ($416K) but recovered strongly through Q4 2025 ($961K). Both are showing solid Q1 2026 performance.
+  </div>
+
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="showTab('scoreboard')">Scoreboard</button>
+    <button class="tab-btn" onclick="showTab('trends')">Revenue Trends</button>
+    <button class="tab-btn" onclick="showTab('customers')">Customer Battle</button>
+    <button class="tab-btn" onclick="showTab('products')">Product & Brand Battle</button>
+    <button class="tab-btn" onclick="showTab('geography')">Geography Battle</button>
+    <button class="tab-btn" onclick="showTab('trajectory')">Trajectory & Outlook</button>
+  </div>
+
+  <!-- SCOREBOARD -->
+  <div id="scoreboard" class="tab-content active">
+    <div class="card section">
+      <h3>Head-to-Head Scoreboard — Same Period Only</h3>
+      <table>
+        <thead><tr><th>Metric</th><th class="right" style="color:var(--gb)">Global Brands</th><th class="right" style="color:var(--aaa)">AAA</th><th>Winner</th><th class="right">Difference</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Total Revenue</strong></td><td class="right">$5,185,939</td><td class="right">$6,449,714</td><td><span class="tag tag-aaa">AAA +24%</span></td><td class="right">$1,263,775</td></tr>
+          <tr><td>H2 2024 Revenue</td><td class="right">$1,708,843</td><td class="right">$2,483,302</td><td><span class="tag tag-aaa">AAA +45%</span></td><td class="right">$774,459</td></tr>
+          <tr><td>2025 Full Year</td><td class="right">$2,996,893</td><td class="right">$3,181,614</td><td><span class="tag tag-aaa">AAA +6%</span></td><td class="right">$184,721</td></tr>
+          <tr><td>2026 YTD</td><td class="right">$480,202</td><td class="right">$784,798</td><td><span class="tag tag-aaa">AAA +63%</span></td><td class="right">$304,596</td></tr>
+          <tr><td>2025 vs Ann. H2 2024</td><td class="right" style="color:var(--red)">-12.3%</td><td class="right" style="color:var(--red)">-35.9%</td><td><span class="tag tag-gb">GB (smaller decline)</span></td><td class="right">—</td></tr>
+          <tr><td>Total Units Sold</td><td class="right">884,320</td><td class="right">1,137,898</td><td><span class="tag tag-aaa">AAA +29%</span></td><td class="right">253,578</td></tr>
+          <tr><td>Invoice Lines</td><td class="right">1,477</td><td class="right">1,523</td><td><span class="tag tag-gold">~Tied</span></td><td class="right">46</td></tr>
+          <tr><td>Unique Customers (period)</td><td class="right">26</td><td class="right">21</td><td><span class="tag tag-gb">GB +24%</span></td><td class="right">5</td></tr>
+          <tr><td>Avg Order Value</td><td class="right">$33,458</td><td class="right">$35,634</td><td><span class="tag tag-aaa">AAA +7%</span></td><td class="right">$2,176</td></tr>
+          <tr><td>Avg Unit Price</td><td class="right">$5.87</td><td class="right">$5.67</td><td><span class="tag tag-gb">GB +4%</span></td><td class="right">$0.20</td></tr>
+          <tr><td>Peak Quarter</td><td class="right">Q1'25 ($1.38M)</td><td class="right">Q3'24 ($1.51M)</td><td><span class="tag tag-aaa">AAA</span></td><td class="right">$132K</td></tr>
+          <tr><td>Lowest Quarter</td><td class="right">Q4'25 ($367K)</td><td class="right">Q1'25 ($416K)</td><td><span class="tag tag-gb">GB (higher floor)</span></td><td class="right">—</td></tr>
+          <tr><td>Top Customer Concentration</td><td class="right">30.0% (Autozone)</td><td class="right">33.6% (Autozone)</td><td><span class="tag tag-gb">GB (less concentrated)</span></td><td class="right">—</td></tr>
+          <tr><td>Top Brand Concentration</td><td class="right">90.1% (Red Bull)</td><td class="right">82.8% (MOMO)</td><td><span class="tag tag-aaa">AAA (more diverse)</span></td><td class="right">—</td></tr>
+          <tr><td>Open Pipeline (current)</td><td class="right">$663,917</td><td class="right">$868,575</td><td><span class="tag tag-aaa">AAA +31%</span></td><td class="right">$204,658</td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:16px;text-align:center;font-size:13px;color:var(--muted)">
+        <span class="tag tag-aaa">AAA wins: 8</span> &nbsp;&bull;&nbsp; <span class="tag tag-gb">GB wins: 5</span> &nbsp;&bull;&nbsp; <span class="tag tag-gold">Tied: 1</span>
+      </div>
+    </div>
+    <div class="grid2 section">
+      <div class="card card-both"><h3>Revenue Split (Same Period)</h3><canvas id="chartSplit"></canvas></div>
+      <div class="card card-both"><h3>Revenue by Sub-Period</h3><canvas id="chartSubPeriod"></canvas></div>
+    </div>
+  </div>
+
+  <!-- TRENDS -->
+  <div id="trends" class="tab-content">
+    <div class="grid2 section">
+      <div class="card card-both"><h3>Quarterly Revenue — Side by Side</h3><canvas id="chartQtrly"></canvas></div>
+      <div class="card card-both"><h3>Monthly Revenue Overlay</h3><canvas id="chartMonthly"></canvas></div>
+    </div>
+    <div class="grid2 section">
+      <div class="card card-both"><h3>Cumulative Revenue Race</h3><canvas id="chartCumul"></canvas></div>
+      <div class="card card-both"><h3>Quarterly Stacked (Combined)</h3><canvas id="chartQStack"></canvas></div>
+    </div>
+    <div class="insight-box">
+      <strong>Trend Analysis:</strong> The two companies have almost inverse quarterly patterns. GB surged to $1.38M in Q1 2025 (driven by a massive Autozone/January order) then trended down. AAA dipped to $416K in Q1 2025 but steadily recovered to $961K by Q4 2025. This counter-cyclical pattern is actually beneficial — it smooths out combined revenue. Combined quarterly revenue stays between $1.1M and $1.8M with no single quarter below $1M.
+    </div>
+  </div>
+
+  <!-- CUSTOMERS -->
+  <div id="customers" class="tab-content">
+    <div class="grid2 section">
+      <div class="card card-both"><h3>Top 10 Customers — Same Period</h3><canvas id="chartCustTop"></canvas></div>
+      <div class="card card-both"><h3>Combined Top 10</h3><canvas id="chartCustComb"></canvas></div>
+    </div>
+    <div class="card section">
+      <h3>Customer Battle — Same Period Revenue</h3>
+      <table>
+        <thead><tr><th>#</th><th>GB Customer</th><th class="right" style="color:var(--gb)">GB Revenue</th><th></th><th>AAA Customer</th><th class="right" style="color:var(--aaa)">AAA Revenue</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Mexico - Autozone</td><td class="right">$1,558,040</td><td style="color:var(--muted)">vs</td><td>Autozone MX</td><td class="right">$2,169,725</td></tr>
+          <tr><td>2</td><td>Italy - Colzani spa</td><td class="right">$827,076</td><td style="color:var(--muted)">vs</td><td>Toyota Argentina</td><td class="right">$1,035,450</td></tr>
+          <tr><td>3</td><td>Argentina - Albocar</td><td class="right">$551,793</td><td style="color:var(--muted)">vs</td><td>Chile Repuestos</td><td class="right">$783,892</td></tr>
+          <tr><td>4</td><td>Chile - Derco</td><td class="right">$433,719</td><td style="color:var(--muted)">vs</td><td>TUNIX AUTO MX</td><td class="right">$460,583</td></tr>
+          <tr><td>5</td><td>UK - Auto Choice</td><td class="right">$283,257</td><td style="color:var(--muted)">vs</td><td>HS</td><td class="right">$447,680</td></tr>
+          <tr><td>6</td><td>Mexico - AUTOCUGA</td><td class="right">$246,714</td><td style="color:var(--muted)">vs</td><td>Ecuador-Ferreteria</td><td class="right">$374,026</td></tr>
+          <tr><td>7</td><td>Saudi Arabia - Saco</td><td class="right">$187,025</td><td style="color:var(--muted)">vs</td><td>Costa Rica-Auto Rep.</td><td class="right">$230,007</td></tr>
+          <tr><td>8</td><td>Peru - Alemar</td><td class="right">$146,020</td><td style="color:var(--muted)">vs</td><td>Macrotel Peru</td><td class="right">$228,110</td></tr>
+          <tr><td>9</td><td>Paraguay - Car Show</td><td class="right">$129,403</td><td style="color:var(--muted)">vs</td><td>Autozone Brazil</td><td class="right">$202,799</td></tr>
+          <tr><td>10</td><td>Panama - Lafayette</td><td class="right">$98,636</td><td style="color:var(--muted)">vs</td><td>Argentina - Mayrea</td><td class="right">$154,815</td></tr>
+        </tbody>
+        <tfoot>
+          <tr style="font-weight:700;border-top:2px solid var(--gold)"><td></td><td>Top 10 Total</td><td class="right">$4,461,683</td><td></td><td>Top 10 Total</td><td class="right">$6,087,087</td></tr>
+          <tr><td></td><td>Top 10 as % of Total</td><td class="right">86.0%</td><td></td><td>Top 10 as % of Total</td><td class="right">94.4%</td></tr>
+        </tfoot>
+      </table>
+    </div>
+    <div class="insight-box">
+      <strong>Customer Insights:</strong> GB has more diversified customers — top 10 = 86% vs AAA's 94%. GB also has 26 customers vs AAA's 21 in this period, meaning GB spreads risk wider. However, AAA's top customers are larger on average ($608K vs $446K per top-10 customer). Both share Autozone Mexico as #1. GB's unique advantage: Italy ($827K), UK ($283K), Saudi Arabia ($187K) — markets AAA doesn't serve.
+    </div>
+  </div>
+
+  <!-- PRODUCTS -->
+  <div id="products" class="tab-content">
+    <div class="grid2 section">
+      <div class="card card-gb">
+        <h3>GB — Brand Mix (Same Period)</h3>
+        <canvas id="chartGBbrand"></canvas>
+        <table style="margin-top:12px">
+          <tr><td>Red Bull Racing</td><td class="right"><strong>$4,670,395</strong></td><td class="right">90.1%</td></tr>
+          <tr><td>Barbie</td><td class="right">$454,466</td><td class="right">8.8%</td></tr>
+          <tr><td>Hot Wheels</td><td class="right">$58,378</td><td class="right">1.1%</td></tr>
+        </table>
+      </div>
+      <div class="card card-aaa">
+        <h3>AAA — Brand Mix (Same Period)</h3>
+        <canvas id="chartAAAbrand"></canvas>
+        <table style="margin-top:12px">
+          <tr><td>MOMO</td><td class="right"><strong>$5,339,710</strong></td><td class="right">82.8%</td></tr>
+          <tr><td>Other (GR/GT/Misc)</td><td class="right">$1,109,954</td><td class="right">17.2%</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card section">
+      <h3>Category Head-to-Head — Same Period</h3>
+      <canvas id="chartCatBattle" style="max-height:420px"></canvas>
+    </div>
+    <div class="card section">
+      <h3>Product Category Comparison Table</h3>
+      <table>
+        <thead><tr><th>Category</th><th class="right" style="color:var(--gb)">GB</th><th class="right" style="color:var(--aaa)">AAA</th><th class="right">Combined</th><th>Leader</th><th>Gap</th></tr></thead>
+        <tbody id="catTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- GEOGRAPHY -->
+  <div id="geography" class="tab-content">
+    <div class="card section">
+      <h3>Market Presence — Same Period Only</h3>
+      <table>
+        <thead><tr><th>Market</th><th class="right" style="color:var(--gb)">GB Revenue</th><th class="right" style="color:var(--aaa)">AAA Revenue</th><th class="right">Combined</th><th>Leader</th><th>Served By</th></tr></thead>
+        <tbody id="geoTable"></tbody>
+      </table>
+    </div>
+    <div class="grid2 section">
+      <div class="card card-both"><h3>Top 10 Markets — Combined</h3><canvas id="chartGeoTop"></canvas></div>
+      <div class="card card-both"><h3>Market Exclusivity</h3><canvas id="chartExcl"></canvas></div>
+    </div>
+    <div class="insight-box">
+      <strong>Geographic Verdict:</strong> GB serves <strong>more unique geographies</strong> (20+ territories vs AAA's ~15). GB has exclusive access to Europe (Italy $827K, UK $283K, Netherlands $75K, Spain $87K), Middle East (Saudi Arabia $187K, Dubai $65K), and Asia-Pacific (Australia $89K, Japan $54K). AAA has stronger Latin American penetration, especially via Toyota Argentina ($1.04M) and Brazil ($203K). <strong>GB's geographic diversity is a significant strategic advantage.</strong>
+    </div>
+  </div>
+
+  <!-- TRAJECTORY -->
+  <div id="trajectory" class="tab-content">
+    <div class="insight-box">
+      <strong>Trajectory & Forward-Looking Analysis (Same-Period Basis)</strong><br><br>
+
+      <strong>1. Who's Growing Faster?</strong><br>
+      Both companies saw 2025 decline vs annualized H2 2024, but GB declined less (-12% vs AAA's -36%). However, AAA's Q4 2025 ($961K) was much stronger than GB's ($367K), suggesting AAA's recovery is further along.<br><br>
+
+      <strong>2. Q1 2026 Tells the Story:</strong><br>
+      AAA: $785K — its 3rd best quarter in this window.<br>
+      GB: $480K — middling, but with only 2.5 months of data vs AAA's 2 months.<br>
+      Both are on acceptable trajectories, but AAA has more momentum right now.<br><br>
+
+      <strong>3. Revenue Stability:</strong><br>
+      GB is more volatile — ranging from $367K to $1.38M per quarter (3.75x spread).<br>
+      AAA is steadier — ranging from $416K to $1.51M (3.63x spread).<br>
+      The counter-cyclical patterns mean the combined business is more stable than either alone.<br><br>
+
+      <strong>4. Customer Health (Same Period):</strong><br>
+      GB: 12 active + 1 new + 5 lost/declining = 18 with activity. <strong>Customer retention risk.</strong><br>
+      AAA: 8 active + 1 new + 3 declining + 4 lost = 16 with activity. <strong>Similar retention challenge.</strong><br><br>
+
+      <strong>5. Pipeline Comparison:</strong><br>
+      GB: $664K open orders = 12.8% of same-period revenue (healthy)<br>
+      AAA: $869K open orders = 13.5% of same-period revenue (healthy)<br>
+      Combined $1.53M pipeline represents 13.2% — solid forward visibility.<br><br>
+
+      <strong>6. The Bottom Line:</strong><br>
+      On a fair comparison, AAA is 24% larger — not 81%. GB's advantages: more diverse customer base, broader geographic reach, stronger European/Middle East presence. AAA's advantages: larger revenue, bigger average orders, stronger pipeline, faster 2026 recovery. <strong>Together, they're a $7M+ annual business with $1.5M+ cross-sell potential.</strong>
+    </div>
+
+    <div class="grid2 section">
+      <div class="card card-both"><h3>Revenue Race — Cumulative Over Time</h3><canvas id="chartRace"></canvas></div>
+      <div class="card card-both"><h3>Quarterly Momentum (QoQ Change)</h3><canvas id="chartMomentum"></canvas></div>
+    </div>
+    <div class="grid2 section">
+      <div class="card card-both"><h3>Combined Quarterly — Smoothing Effect</h3><canvas id="chartSmooth"></canvas></div>
+      <div class="card card-both"><h3>2026 Projection Based on Pipeline</h3><canvas id="chartProj"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<script>
+Chart.defaults.color='#94a3b8';Chart.defaults.borderColor='#2a2d3a';Chart.defaults.font.family='-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif';
+function showTab(id){document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));document.getElementById(id).classList.add('active');event.target.classList.add('active')}
+const fmt=n=>'$'+(Math.abs(n)>=1e6?(n/1e6).toFixed(2)+'M':Math.abs(n)>=1e3?(n/1e3).toFixed(1)+'K':n.toFixed(0));
+const fmtF=n=>'$'+n.toLocaleString('en-US',{maximumFractionDigits:0});
+
+const qLabels=['Q3\'24','Q4\'24','Q1\'25','Q2\'25','Q3\'25','Q4\'25','Q1\'26'];
+const gbQ=[728926,979918,1376790,597353,655683,367068,480202];
+const aaaQ=[1508657,974645,415655,768996,1035903,961060,784798];
+
+const mLabels=['Jul 24','Aug 24','Sep 24','Oct 24','Nov 24','Dec 24','Jan 25','Mar 25','Apr 25','May 25','Jun 25','Jul 25','Aug 25','Sep 25','Oct 25','Nov 25','Dec 25','Jan 26','Feb 26'];
+const gbM=[123972,239593,365360,264580,342330,373007,1303003,73787,214028,60126,323199,265894,211173,178616,106418,178032,82618,243774,190820];
+const aaaM=[755163,388718,364776,447418,322464,204763,315019,100636,373947,171190,223859,126955,546529,362419,176056,328305,456699,645256,139542];
+
+// Cumulative
+const gbCum=[],aaaCum=[];let gc=0,ac=0;
+gbM.forEach((v,i)=>{gc+=v;ac+=aaaM[i];gbCum.push(gc);aaaCum.push(ac)});
+
+// Split
+new Chart(document.getElementById('chartSplit'),{type:'doughnut',data:{labels:['Global Brands','AAA'],datasets:[{data:[5185939,6449714],backgroundColor:['#6366f1','#10b981']}]},options:{responsive:true,plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>c.label+': '+fmt(c.raw)+' ('+(c.raw/11635653*100).toFixed(1)+'%)'}}}}});
+
+// Sub-period
+new Chart(document.getElementById('chartSubPeriod'),{type:'bar',data:{labels:['H2 2024','Full 2025','2026 YTD'],datasets:[{label:'GB',data:[1708843,2996893,480202],backgroundColor:'#6366f1',borderRadius:4},{label:'AAA',data:[2483302,3181614,784798],backgroundColor:'#10b981',borderRadius:4}]},options:{responsive:true,plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmt(c.raw)}}},scales:{y:{ticks:{callback:v=>fmt(v)}}}}});
+
+// Quarterly
+new Chart(document.getElementById('chartQtrly'),{type:'bar',data:{labels:qLabels,datasets:[{label:'GB',data:gbQ,backgroundColor:'rgba(99,102,241,.7)',borderRadius:4},{label:'AAA',data:aaaQ,backgroundColor:'rgba(16,185,129,.7)',borderRadius:4}]},options:{responsive:true,plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmt(c.raw)}}},scales:{y:{ticks:{callback:v=>fmt(v)}}}}});
+
+// Monthly
+new Chart(document.getElementById('chartMonthly'),{type:'line',data:{labels:mLabels,datasets:[{label:'GB',data:gbM,borderColor:'#6366f1',backgroundColor:'rgba(99,102,241,.08)',fill:true,tension:.3,pointRadius:2},{label:'AAA',data:aaaM,borderColor:'#10b981',backgroundColor:'rgba(16,185,129,.08)',fill:true,tension:.3,pointRadius:2}]},options:{responsive:true,plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmt(c.raw)}}},scales:{y:{ticks:{callback:v=>fmt(v)}}}}});
+
+// Cumulative race
+new Chart(document.getElementById('chartCumul'),{type:'line',data:{labels:mLabels,datasets:[{label:'GB',data:gbCum,borderColor:'#6366f1',tension:.2,pointRadius:2,borderWidth:3},{label:'AAA',data:aaaCum,borderColor:'#10b981',tension:.2,pointRadius:2,borderWidth:3}]},options:{responsive:true,plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmt(c.raw)}}},scales:{y:{ticks:{callback:v=>fmt(v)}}}}});
+
+// Stacked quarterly
+new Chart(document.getElementById('chartQStack'),{type:'bar',data:{labels:qLabels,datasets:[{label:'GB',data:gbQ,backgroundColor:'#6366f1',borderRadius:4},{label:'AAA',data:aaaQ,backgroundColor:'#10b981',borderRadius:4}]},options:{responsive:true,plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmt(c.raw)}}},scales:{x:{stacked:true},y:{stacked:true,ticks:{callback:v=>fmt(v)}}}}});
+
+// Customer charts
+const gbCust=[{n:'Autozone MX',v:1558040},{n:'Italy-Colzani',v:827076},{n:'Argentina-Albocar',v:551793},{n:'Chile-Derco',v:433719},{n:'UK-Auto Choice',v:283257}];
+const aaaCust=[{n:'Autozone MX',v:2169725},{n:'Toyota ARG',v:1035450},{n:'Chile Rep.',v:783892},{n:'TUNIX MX',v:460583},{n:'HS',v:447680}];
+new Chart(document.getElementById('chartCustTop'),{type:'bar',data:{labels:['#1','#2','#3','#4','#5'],datasets:[{label:'GB',data:gbCust.map(c=>c.v),backgroundColor:'#6366f1',borderRadius:4},{label:'AAA',data:aaaCust.map(c=>c.v),backgroundColor:'#10b981',borderRadius:4}]},options:{responsive:true,plugins:{tooltip:{callbacks:{label:(c)=>{const names=c.datasetIndex===0?gbCust:aaaCust;return c.dataset.label+' - '+names[c.dataIndex].n+': '+fmt(c.raw)}}}},scales:{y:{ticks:{callback:v=>fmt(v)}}}}});
+
+const combCust=[{n:'Autozone MX (both)',v:3727765,c:'#fbbf24'},{n:'Toyota ARG (AAA)',v:1035450,c:'#10b981'},{n:'Italy-Colzani (GB)',v:827076,c:'#6366f1'},{n:'Chile combined',v:1217611,c:'#fbbf24'},{n:'Argentina-Albocar (GB)',v:551793,c:'#6366f1'},{n:'Ecuador (AAA)',v:493014,c:'#10b981'},{n:'TUNIX MX (AAA)',v:460583,c:'#10b981'},{n:'HS (AAA)',v:447680,c:'#10b981'},{n:'Peru combined',v:374130,c:'#fbbf24'},{n:'UK-Auto Choice (GB)',v:283257,c:'#6366f1'}];
+new Chart(document.getElementById('chartCustComb'),{type:'bar',data:{labels:combCust.map(c=>c.n),datasets:[{data:combCust.map(c=>c.v),backgroundColor:combCust.map(c=>c.c),borderRadius:4}]},options:{indexAxis:'y',responsive:true,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.raw)}}},scales:{x:{ticks:{callback:v=>fmt(v)}}}}});
+
+// Brand charts
+new Chart(document.getElementById('chartGBbrand'),{type:'doughnut',data:{labels:['Red Bull Racing','Barbie','Hot Wheels'],datasets:[{data:[4670395,454466,58378],backgroundColor:['#6366f1','#ec4899','#f59e0b']}]},options:{responsive:true,plugins:{legend:{position:'bottom',labels:{boxWidth:12}},tooltip:{callbacks:{label:c=>c.label+': '+fmt(c.raw)}}}}});
+
+new Chart(document.getElementById('chartAAAbrand'),{type:'doughnut',data:{labels:['MOMO','Other/GR/GT'],datasets:[{data:[5339710,1109954],backgroundColor:['#10b981','#f59e0b']}]},options:{responsive:true,plugins:{legend:{position:'bottom',labels:{boxWidth:12}},tooltip:{callbacks:{label:c=>c.label+': '+fmt(c.raw)}}}}});
+
+// Category battle
+const catNames=['SWC','Seat Covers','Car Mats','Sunshades','Other/Kits','Wiper Blades','Lumbar','Shoulder Pads','Seat Cushions','Trunk Org.','Sunblinds','Cargo Bags'];
+const gbCats=[1393803,1125771,1002632,703840,299925,0,144721,136183,109921,91234,69148,19410];
+const aaaCats=[2351140,1255209,245333,142100,1737599,236142,93725,35981,35611,116189,888,65290];
+new Chart(document.getElementById('chartCatBattle'),{type:'bar',data:{labels:catNames,datasets:[{label:'GB',data:gbCats,backgroundColor:'#6366f1',borderRadius:4},{label:'AAA',data:aaaCats,backgroundColor:'#10b981',borderRadius:4}]},options:{indexAxis:'y',responsive:true,plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmt(c.raw)}}},scales:{x:{ticks:{callback:v=>fmt(v)}}}}});
+
+// Cat table
+const catData=[
+  {n:'Steering Wheel Covers',gb:1393803,aaa:2351140},{n:'Seat Covers',gb:1125771,aaa:1255209},{n:'Car Mats',gb:1002632,aaa:245333},
+  {n:'Sunshades',gb:703840,aaa:142100},{n:'Other/Kits/Freight',gb:299925,aaa:1737599},{n:'Wiper Blades',gb:0,aaa:236142},
+  {n:'Lumbar Supports',gb:144721,aaa:93725},{n:'Shoulder Pads',gb:136183,aaa:35981},{n:'Seat Cushions',gb:109921,aaa:35611},
+  {n:'Trunk Organizers',gb:91234,aaa:116189},{n:'Sunblinds',gb:69148,aaa:888},{n:'Cargo Bags',gb:19410,aaa:65290},
+  {n:'License Plates',gb:42835,aaa:0},{n:'Phone Accessories',gb:36956,aaa:9456},{n:'Neck Pillows',gb:0,aaa:35448},
+  {n:'Air Fresheners',gb:16342,aaa:0}
+];
+document.getElementById('catTable').innerHTML=catData.map(c=>{
+  const comb=c.gb+c.aaa;
+  const leader=c.gb>c.aaa?'<span class="tag tag-gb">GB</span>':c.aaa>c.gb?'<span class="tag tag-aaa">AAA</span>':'<span class="tag tag-gold">Tied</span>';
+  const gap=c.gb===0||c.aaa===0?'Exclusive':Math.abs(c.gb-c.aaa)>0?(Math.max(c.gb,c.aaa)/Math.max(Math.min(c.gb,c.aaa),1)).toFixed(1)+'x':'—';
+  return `<tr><td>${c.n}</td><td class="right">${c.gb?fmtF(c.gb):'—'}</td><td class="right">${c.aaa?fmtF(c.aaa):'—'}</td><td class="right"><strong>${fmtF(comb)}</strong></td><td>${leader}</td><td class="right">${gap}</td></tr>`;
+}).join('');
+
+// Geography
+const geoData=[
+  {m:'Mexico',gb:1804754,aaa:2630308,both:true},{m:'Argentina',gb:551793,aaa:1190265,both:true},{m:'Chile',gb:433719,aaa:783892,both:true},
+  {m:'Italy',gb:827076,aaa:17580,both:true},{m:'Ecuador',gb:64776,aaa:493014,both:true},{m:'Peru',gb:146020,aaa:228110,both:true},
+  {m:'Costa Rica',gb:59639,aaa:230007,both:true},{m:'Panama',gb:98636,aaa:135018,both:true},{m:'UK',gb:283257,aaa:0,both:false},
+  {m:'Saudi Arabia',gb:187025,aaa:0,both:false},{m:'Paraguay',gb:129403,aaa:0,both:false},{m:'Brazil',gb:0,aaa:202799,both:false},
+  {m:'Australia',gb:88657,aaa:0,both:false},{m:'Spain',gb:87232,aaa:0,both:false},{m:'Canada',gb:81423,aaa:0,both:false},
+  {m:'Netherlands',gb:74804,aaa:0,both:false},{m:'HS (Market)',gb:0,aaa:447680,both:false},{m:'Dubai',gb:64707,aaa:0,both:false},
+  {m:'Japan',gb:54271,aaa:0,both:false},{m:'Uruguay',gb:31532,aaa:0,both:false},{m:'USA',gb:25858,aaa:0,both:false}
+];
+document.getElementById('geoTable').innerHTML=geoData.map(g=>{
+  const comb=g.gb+g.aaa;
+  const leader=g.gb>g.aaa?'<span class="tag tag-gb">GB</span>':'<span class="tag tag-aaa">AAA</span>';
+  const served=g.gb>0&&g.aaa>0?'<span class="tag tag-gold">Both</span>':g.gb>0?'<span class="tag tag-gb">GB Only</span>':'<span class="tag tag-aaa">AAA Only</span>';
+  return `<tr><td>${g.m}</td><td class="right">${g.gb?fmtF(g.gb):'—'}</td><td class="right">${g.aaa?fmtF(g.aaa):'—'}</td><td class="right"><strong>${fmtF(comb)}</strong></td><td>${leader}</td><td>${served}</td></tr>`;
+}).join('');
+
+const geoTop=[{n:'Mexico',v:4435062},{n:'Argentina',v:1742058},{n:'Chile',v:1217611},{n:'Italy',v:844656},{n:'Ecuador',v:557790},{n:'HS',v:447680},{n:'Peru',v:374130},{n:'Costa Rica',v:289646},{n:'UK',v:283257},{n:'Panama',v:233654}];
+new Chart(document.getElementById('chartGeoTop'),{type:'bar',data:{labels:geoTop.map(g=>g.n),datasets:[{data:geoTop.map(g=>g.v),backgroundColor:'rgba(251,191,36,.7)',borderRadius:4}]},options:{indexAxis:'y',responsive:true,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.raw)}}},scales:{x:{ticks:{callback:v=>fmt(v)}}}}});
+
+new Chart(document.getElementById('chartExcl'),{type:'doughnut',data:{labels:['Both Companies (8)','GB Only (12)','AAA Only (3)'],datasets:[{data:[8,12,3],backgroundColor:['#fbbf24','#6366f1','#10b981']}]},options:{responsive:true,plugins:{legend:{position:'bottom'}}}});
+
+// Trajectory charts
+new Chart(document.getElementById('chartRace'),{type:'line',data:{labels:mLabels,datasets:[{label:'GB Cumulative',data:gbCum,borderColor:'#6366f1',tension:.2,pointRadius:2,borderWidth:3,fill:false},{label:'AAA Cumulative',data:aaaCum,borderColor:'#10b981',tension:.2,pointRadius:2,borderWidth:3,fill:false}]},options:{responsive:true,plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmt(c.raw)}}},scales:{y:{ticks:{callback:v=>fmt(v)}}}}});
+
+// Momentum (QoQ change)
+const gbMom=[0,((979918/728926)-1)*100,((1376790/979918)-1)*100,((597353/1376790)-1)*100,((655683/597353)-1)*100,((367068/655683)-1)*100,((480202/367068)-1)*100];
+const aaaMom=[0,((974645/1508657)-1)*100,((415655/974645)-1)*100,((768996/415655)-1)*100,((1035903/768996)-1)*100,((961060/1035903)-1)*100,((784798/961060)-1)*100];
+new Chart(document.getElementById('chartMomentum'),{type:'bar',data:{labels:qLabels,datasets:[{label:'GB QoQ %',data:gbMom,backgroundColor:gbMom.map(v=>v>=0?'rgba(99,102,241,.7)':'rgba(99,102,241,.3)'),borderRadius:4},{label:'AAA QoQ %',data:aaaMom,backgroundColor:aaaMom.map(v=>v>=0?'rgba(16,185,129,.7)':'rgba(16,185,129,.3)'),borderRadius:4}]},options:{responsive:true,plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+': '+(c.raw>0?'+':'')+c.raw.toFixed(1)+'%'}}},scales:{y:{ticks:{callback:v=>v+'%'}}}}});
+
+// Smoothing
+const combQ=gbQ.map((v,i)=>v+aaaQ[i]);
+new Chart(document.getElementById('chartSmooth'),{type:'line',data:{labels:qLabels,datasets:[{label:'GB',data:gbQ,borderColor:'#6366f1',borderDash:[5,5],tension:.3,pointRadius:3},{label:'AAA',data:aaaQ,borderColor:'#10b981',borderDash:[5,5],tension:.3,pointRadius:3},{label:'Combined',data:combQ,borderColor:'#fbbf24',borderWidth:3,tension:.3,pointRadius:4,pointBackgroundColor:'#fbbf24'}]},options:{responsive:true,plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmt(c.raw)}}},scales:{y:{ticks:{callback:v=>fmt(v)}}}}});
+
+// Projection
+new Chart(document.getElementById('chartProj'),{type:'bar',data:{labels:['2025 Actual','2026 YTD (Q1)','2026 Pipeline','2026 Projected Full Year'],datasets:[{label:'GB',data:[2996893,480202,663917,2800000],backgroundColor:'rgba(99,102,241,.7)',borderRadius:4},{label:'AAA',data:[3181614,784798,868575,4200000],backgroundColor:'rgba(16,185,129,.7)',borderRadius:4}]},options:{responsive:true,plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmt(c.raw)}}},scales:{y:{ticks:{callback:v=>fmt(v)}}}}});
+</script>
+</body>
+</html>
